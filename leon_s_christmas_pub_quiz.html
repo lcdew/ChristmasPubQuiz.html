@@ -1,0 +1,2700 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Leon&rsquo;s Christmas Pub Quiz</title>
+  <!-- Google Fonts: Heirloom Editorial Serif + Display + Mechanical Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=IBM+Plex+Mono:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;0,800;0,900;1,600;1,700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =========================================================================
+       DESIGN TOKENS: Heirloom British Pub Broadsheet & Chalkboard
+       ========================================================================= */
+    :root {
+      --slate: #161b18;
+      --slate-deep: #101412;
+      --slate-soft: #1d2420;
+      --felt: #1e352a;
+      --felt-dark: #15261e;
+      --parchment: #f4efe6;
+      --parchment-dim: #e5dccb;
+      --parchment-ink: #1b1814;
+      --brass: #c9a24b;
+      --brass-light: #e0bf72;
+      --brass-dark: #8c6d27;
+      --oxblood: #7a1f24;
+      --oxblood-bright: #96282e;
+      --oxblood-dark: #541417;
+      --chalk: #b8b4a8;
+      --chalk-muted: #8b867a;
+      --line: rgba(201, 162, 75, 0.35);
+      --line-strong: rgba(201, 162, 75, 0.7);
+
+      --font-display: 'Playfair Display', Georgia, serif;
+      --font-serif: 'Cormorant Garamond', Georgia, serif;
+      --font-mono: 'IBM Plex Mono', monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      background-color: var(--slate);
+      color: var(--parchment);
+      font-family: var(--font-serif);
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Subtle tactile chalkboard/grain texture via inline SVG filter */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.055;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+    }
+
+    /* Soft vignette framing like candlelit pub lighting */
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background: radial-gradient(ellipse at 50% 25%, rgba(30, 53, 42, 0.38) 0%, rgba(22, 27, 24, 0.25) 45%, rgba(10, 13, 11, 0.78) 100%);
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 2;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* =========================================================================
+       VINTAGE DOUBLE-LINE BRASS BORDERS & CORNER ORNAMENTS
+       ========================================================================= */
+    .broadsheet-frame {
+      position: relative;
+      background: linear-gradient(175deg, rgba(28, 42, 34, 0.92), rgba(20, 25, 22, 0.97));
+      border: 1px solid var(--brass);
+      box-shadow:
+        inset 0 0 0 4px var(--slate-deep),
+        inset 0 0 0 5px rgba(201, 162, 75, 0.38),
+        0 20px 50px rgba(0, 0, 0, 0.55);
+    }
+
+    .broadsheet-frame.oxblood-panel {
+      background: linear-gradient(175deg, rgba(122, 31, 36, 0.94), rgba(68, 17, 20, 0.98));
+      border-color: var(--brass-light);
+      box-shadow:
+        inset 0 0 0 4px var(--oxblood-dark),
+        inset 0 0 0 5px rgba(224, 191, 114, 0.4),
+        0 22px 55px rgba(0, 0, 0, 0.6);
+    }
+
+    .parchment-card {
+      background: var(--parchment);
+      color: var(--parchment-ink);
+      border: 1px solid var(--brass-dark);
+      box-shadow:
+        inset 0 0 0 4px var(--parchment),
+        inset 0 0 0 5px rgba(122, 31, 36, 0.25),
+        0 14px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Corner diamond ornaments */
+    .corner-ornament {
+      position: relative;
+    }
+    .corner-ornament > .orn {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      border: 1px solid var(--brass-light);
+      background: var(--slate);
+      transform: rotate(45deg);
+      pointer-events: none;
+    }
+    .corner-ornament > .orn.tl { top: -5px; left: -5px; }
+    .corner-ornament > .orn.tr { top: -5px; right: -5px; }
+    .corner-ornament > .orn.bl { bottom: -5px; left: -5px; }
+    .corner-ornament > .orn.br { bottom: -5px; right: -5px; }
+
+    /* =========================================================================
+       TOP HEADER / PUB SIGN BAR
+       ========================================================================= */
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(16, 20, 18, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--line);
+      padding: 0.7rem 1.25rem;
+    }
+
+    .top-bar-inner {
+      max-width: 1360px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .brand-btn {
+      background: none;
+      border: none;
+      color: inherit;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      text-align: left;
+      padding: 0;
+    }
+
+    .brand-stamp {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 1.5px solid var(--brass);
+      background: var(--oxblood);
+      display: grid;
+      place-items: center;
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 0.95rem;
+      color: var(--parchment);
+      letter-spacing: 0.04em;
+      box-shadow: inset 0 0 0 2px rgba(201, 162, 75, 0.35);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 1.2rem;
+      color: var(--brass-light);
+      letter-spacing: 0.02em;
+      line-height: 1.1;
+    }
+
+    .brand-sub {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--chalk);
+      margin-top: 2px;
+    }
+
+    .nav-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    /* =========================================================================
+       PRINT-LIKE MECHANICAL BUTTONS
+       ========================================================================= */
+    .btn {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 0.6rem 1rem;
+      border: 1px solid var(--line-strong);
+      background: var(--felt-dark);
+      color: var(--parchment);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.65);
+      transition: background 0.12s ease, transform 0.08s ease, box-shadow 0.08s ease, border-color 0.12s ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--felt);
+      border-color: var(--brass-light);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 0 0 rgba(0, 0, 0, 0.65);
+    }
+
+    .btn:disabled {
+      opacity: 0.38;
+      cursor: not-allowed;
+    }
+
+    .btn-brass {
+      background: linear-gradient(180deg, var(--brass-light) 0%, var(--brass) 100%);
+      color: var(--slate-deep);
+      border-color: #f0d797;
+      box-shadow: 0 2px 0 var(--brass-dark);
+      font-weight: 700;
+    }
+    .btn-brass:hover:not(:disabled) {
+      background: linear-gradient(180deg, #ead08c 0%, #d3ae58 100%);
+    }
+
+    .btn-oxblood {
+      background: var(--oxblood);
+      border-color: var(--brass);
+      color: var(--parchment);
+      box-shadow: 0 2px 0 var(--oxblood-dark);
+    }
+    .btn-oxblood:hover:not(:disabled) {
+      background: var(--oxblood-bright);
+    }
+
+    .btn-lg {
+      padding: 0.9rem 1.65rem;
+      font-size: 0.85rem;
+      letter-spacing: 0.12em;
+    }
+
+    .btn-sm {
+      padding: 0.38rem 0.65rem;
+      font-size: 0.7rem;
+      letter-spacing: 0.05em;
+    }
+
+    .btn-active {
+      background: var(--brass);
+      color: var(--slate-deep);
+      border-color: var(--brass-light);
+    }
+
+    /* =========================================================================
+       MAIN CONTAINER & VIEWS
+       ========================================================================= */
+    .main-container {
+      flex: 1;
+      width: 100%;
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 1.75rem 1.25rem 3rem;
+    }
+
+    .view {
+      display: none;
+    }
+    .view.active {
+      display: block;
+      animation: fadeIn 0.25s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Circular Stamp Badge */
+    .stamp-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1.5px solid var(--brass);
+      color: var(--brass-light);
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      padding: 0.3rem 0.75rem;
+      background: rgba(16, 20, 18, 0.55);
+    }
+
+    .round-seal {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      border: 2px solid var(--brass);
+      background: var(--slate-deep);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      color: var(--brass-light);
+      box-shadow: inset 0 0 0 3px rgba(201, 162, 75, 0.25);
+      flex-shrink: 0;
+    }
+
+    /* Divider rule with diamond center */
+    .ornate-rule {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      color: var(--brass);
+      margin: 1rem 0;
+    }
+    .ornate-rule::before,
+    .ornate-rule::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--brass), transparent);
+    }
+
+    /* =========================================================================
+       HOME / LOBBY (THE PUB BOARD)
+       ========================================================================= */
+    .masthead {
+      padding: 2.5rem 1.75rem;
+      text-align: center;
+      margin-bottom: 1.75rem;
+    }
+
+    .masthead h1 {
+      font-family: var(--font-display);
+      font-weight: 900;
+      font-size: clamp(2.4rem, 5.5vw, 4.4rem);
+      line-height: 1.05;
+      margin: 0.65rem 0 0.4rem;
+      color: var(--parchment);
+      letter-spacing: -0.01em;
+    }
+
+    .masthead .subtitle {
+      font-family: var(--font-display);
+      font-style: italic;
+      font-size: clamp(1.1rem, 2.2vw, 1.55rem);
+      color: var(--brass-light);
+      margin: 0 0 1rem;
+    }
+
+    .masthead p {
+      font-size: 1.2rem;
+      max-width: 680px;
+      margin: 0 auto 1.6rem;
+      color: var(--parchment-dim);
+      line-height: 1.45;
+    }
+
+    .lobby-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+    }
+    @media (min-width: 960px) {
+      .lobby-grid {
+        grid-template-columns: 5fr 7fr;
+      }
+    }
+
+    .panel-pad {
+      padding: 1.65rem;
+    }
+
+    .panel-heading {
+      font-family: var(--font-display);
+      font-size: 1.65rem;
+      font-weight: 700;
+      color: var(--brass-light);
+      margin: 0 0 0.2rem;
+    }
+
+    .panel-meta {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--chalk);
+      margin-bottom: 1.15rem;
+    }
+
+    .team-form {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .text-input, .select-input {
+      font-family: var(--font-serif);
+      font-size: 1.1rem;
+      background: var(--slate-deep);
+      color: var(--parchment);
+      border: 1px solid var(--line-strong);
+      padding: 0.6rem 0.85rem;
+      width: 100%;
+    }
+    .text-input:focus, .select-input:focus {
+      outline: none;
+      border-color: var(--brass-light);
+    }
+
+    .swatch-row {
+      display: flex;
+      gap: 0.4rem;
+      align-items: center;
+      margin-bottom: 1.1rem;
+      flex-wrap: wrap;
+    }
+    .swatch-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      cursor: pointer;
+      padding: 0;
+    }
+    .swatch-btn.selected {
+      border-color: var(--parchment);
+      transform: scale(1.12);
+    }
+
+    .team-ledger-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+      max-height: 360px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .team-ledger-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+      background: rgba(16, 20, 18, 0.72);
+      border: 1px solid var(--line);
+      padding: 0.55rem 0.75rem;
+    }
+
+    .team-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      border: 1px solid rgba(255,255,255,0.45);
+      flex-shrink: 0;
+    }
+
+    .team-name-edit {
+      background: transparent;
+      border: none;
+      color: var(--parchment);
+      font-family: var(--font-serif);
+      font-size: 1.15rem;
+      font-weight: 600;
+      width: 100%;
+      min-width: 0;
+    }
+    .team-name-edit:focus {
+      outline: none;
+      color: var(--brass-light);
+    }
+
+    .joker-pill {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 0.2rem 0.48rem;
+      border: 1px solid var(--line);
+      color: var(--chalk);
+      white-space: nowrap;
+    }
+    .joker-pill.available {
+      border-color: var(--brass);
+      color: var(--brass-light);
+    }
+    .joker-pill.active-joker {
+      background: var(--oxblood);
+      border-color: var(--brass-light);
+      color: var(--parchment);
+      font-weight: 700;
+    }
+    .joker-pill.used {
+      opacity: 0.45;
+      text-decoration: line-through;
+    }
+
+    /* Pub Menu Round List */
+    .menu-round-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .menu-round-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0.85rem 1rem;
+      background: rgba(16, 20, 18, 0.55);
+      border: 1px solid var(--line);
+      border-left: 3px solid var(--brass);
+      cursor: pointer;
+      text-align: left;
+      color: inherit;
+      transition: background 0.14s ease, border-color 0.14s ease, transform 0.1s ease;
+    }
+    .menu-round-item:hover {
+      background: rgba(30, 53, 42, 0.85);
+      border-color: var(--brass-light);
+      transform: translateX(3px);
+    }
+
+    .menu-roman {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 1.4rem;
+      color: var(--brass-light);
+      min-width: 44px;
+      text-align: center;
+    }
+
+    .menu-title {
+      font-family: var(--font-display);
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--parchment);
+    }
+
+    .menu-desc {
+      font-size: 0.98rem;
+      color: var(--chalk);
+      font-style: italic;
+    }
+
+    .menu-count {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--brass-light);
+      border: 1px solid var(--line);
+      padding: 0.25rem 0.55rem;
+      white-space: nowrap;
+    }
+
+    /* =========================================================================
+       LIVE TV PRESENTATION MODE
+       ========================================================================= */
+    .quiz-top-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .round-tab-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+
+    .quiz-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.25rem;
+      align-items: start;
+    }
+    @media (min-width: 1080px) {
+      .quiz-layout.ledger-open {
+        grid-template-columns: minmax(0, 1fr) 360px;
+      }
+    }
+
+    .quiz-stage {
+      padding: 1.75rem 2rem;
+      min-height: 500px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .stage-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 1rem;
+    }
+
+    /* Brass Dial SVG Timer */
+    .timer-widget {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      background: var(--slate-deep);
+      border: 1px solid var(--line);
+      padding: 0.45rem 0.75rem;
+    }
+
+    .dial-wrap {
+      position: relative;
+      width: 58px;
+      height: 58px;
+      flex-shrink: 0;
+    }
+
+    .dial-time {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: var(--parchment);
+    }
+
+    .stage-body {
+      padding: 2rem 0.5rem;
+      text-align: center;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 1.35rem;
+    }
+
+    .question-text {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: clamp(1.75rem, 3.6vw, 2.95rem);
+      line-height: 1.22;
+      color: var(--parchment);
+      max-width: 900px;
+      margin: 0;
+    }
+
+    /* Cryptic Dingbat Typographic Display Box */
+    .dingbat-box {
+      background: var(--parchment);
+      color: var(--parchment-ink);
+      border: 2px solid var(--brass-dark);
+      box-shadow: inset 0 0 0 5px var(--parchment), inset 0 0 0 6px var(--oxblood), 0 12px 26px rgba(0, 0, 0, 0.45);
+      padding: 1.5rem 2.25rem;
+      min-width: 260px;
+      max-width: 520px;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: clamp(1.4rem, 3vw, 2.1rem);
+      letter-spacing: 0.06em;
+      line-height: 1.3;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+    }
+
+    .dingbat-clue-tag {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--chalk);
+      margin-top: -0.5rem;
+    }
+
+    .clue-pill {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 1.2rem;
+      color: var(--brass-light);
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      padding: 0.45rem 1.25rem;
+      max-width: 720px;
+    }
+
+    /* Stamp Animation for Answer Reveal */
+    .answer-stamp {
+      width: 100%;
+      max-width: 680px;
+      background: var(--parchment);
+      color: var(--parchment-ink);
+      border: 2px solid var(--oxblood);
+      box-shadow:
+        inset 0 0 0 5px var(--parchment),
+        inset 0 0 0 6px rgba(122, 31, 36, 0.45),
+        0 16px 36px rgba(0, 0, 0, 0.5);
+      padding: 1.25rem 1.75rem;
+      animation: stampSlam 0.32s cubic-bezier(0.22, 1.35, 0.36, 1) forwards;
+    }
+
+    @keyframes stampSlam {
+      0% { opacity: 0; transform: scale(1.12) rotate(-1.5deg); }
+      100% { opacity: 1; transform: scale(1) rotate(0deg); }
+    }
+
+    .answer-stamp-label {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--oxblood);
+      margin-bottom: 0.25rem;
+    }
+
+    .answer-stamp-value {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: clamp(1.5rem, 2.8vw, 2.25rem);
+      color: var(--slate-deep);
+      line-height: 1.18;
+    }
+
+    .answer-stamp-note {
+      margin-top: 0.65rem;
+      padding-top: 0.6rem;
+      border-top: 1px dashed rgba(122, 31, 36, 0.35);
+      font-family: var(--font-serif);
+      font-size: 1.12rem;
+      color: #3a342c;
+      line-height: 1.35;
+    }
+
+    /* Closest-to-the-Pin Tool */
+    .pin-panel {
+      width: 100%;
+      max-width: 720px;
+      background: rgba(16, 20, 18, 0.85);
+      border: 1px solid var(--line-strong);
+      padding: 1rem 1.2rem;
+      text-align: left;
+    }
+    .pin-row {
+      display: grid;
+      grid-template-columns: 1fr 120px auto;
+      gap: 0.6rem;
+      align-items: center;
+      padding: 0.45rem 0;
+      border-bottom: 1px solid rgba(201, 162, 75, 0.16);
+    }
+    .pin-row:last-child { border-bottom: none; }
+    .pin-winner {
+      background: rgba(201, 162, 75, 0.15);
+      padding-left: 0.5rem;
+      padding-right: 0.5rem;
+      border-left: 3px solid var(--brass-light);
+    }
+
+    .stage-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      border-top: 1px solid var(--line);
+      padding-top: 1.1rem;
+    }
+
+    .shortcut-hint {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--chalk-muted);
+      letter-spacing: 0.04em;
+    }
+
+    /* Scorekeeper Ledger Sidebar */
+    .ledger-sidebar {
+      padding: 1.2rem;
+    }
+    .ledger-team {
+      background: rgba(16, 20, 18, 0.75);
+      border: 1px solid var(--line);
+      padding: 0.75rem;
+      margin-bottom: 0.65rem;
+    }
+    .ledger-team.joker-on {
+      border-color: var(--brass-light);
+      box-shadow: inset 3px 0 0 var(--oxblood);
+    }
+    .ledger-team-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.5rem;
+    }
+    .ledger-score {
+      font-family: var(--font-mono);
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--brass-light);
+    }
+    .ledger-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.3rem;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* =========================================================================
+       LEADERBOARD & PODIUM
+       ========================================================================= */
+    .podium-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.1rem;
+      align-items: end;
+      max-width: 960px;
+      margin: 0 auto 2rem;
+    }
+    @media (min-width: 760px) {
+      .podium-grid {
+        grid-template-columns: 1fr 1.15fr 1fr;
+      }
+    }
+
+    .podium-card {
+      padding: 1.75rem 1.25rem;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .podium-first {
+      min-height: 290px;
+      border-width: 2px;
+      border-color: var(--brass-light);
+    }
+    .podium-second { min-height: 235px; }
+    .podium-third { min-height: 205px; }
+
+    .chalk-table-wrap {
+      overflow-x: auto;
+    }
+    .chalk-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+    }
+    .chalk-table th, .chalk-table td {
+      padding: 0.75rem 0.65rem;
+      border-bottom: 1px solid rgba(201, 162, 75, 0.25);
+      text-align: center;
+    }
+    .chalk-table th:nth-child(2),
+    .chalk-table td:nth-child(2) {
+      text-align: left;
+      font-family: var(--font-serif);
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+    .chalk-table thead th {
+      color: var(--brass-light);
+      font-size: 0.72rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      border-bottom: 2px solid var(--brass);
+    }
+
+    /* =========================================================================
+       CUSTOM QUESTION LEDGER (EDITOR)
+       ========================================================================= */
+    .editor-form-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.85rem;
+    }
+    @media (min-width: 760px) {
+      .editor-form-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+      .span-2 { grid-column: span 2; }
+    }
+    .field-label {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--brass-light);
+      margin-bottom: 0.3rem;
+    }
+    .index-card-item {
+      background: rgba(16, 20, 18, 0.75);
+      border: 1px solid var(--line);
+      border-left: 3px solid var(--oxblood);
+      padding: 0.9rem 1rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.85rem;
+      margin-bottom: 0.65rem;
+    }
+
+    /* Subtle Gold Leaf Confetti Canvas */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 60;
+    }
+
+    /* Modal & Toast */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 13, 11, 0.82);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 80;
+      padding: 1rem;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      max-width: 440px;
+      width: 100%;
+      padding: 1.75rem;
+      text-align: center;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 1.25rem;
+      right: 1.25rem;
+      z-index: 90;
+      background: var(--parchment);
+      color: var(--parchment-ink);
+      border: 1.5px solid var(--oxblood);
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      padding: 0.65rem 1.1rem;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+      display: none;
+    }
+    .toast.show { display: block; animation: fadeIn 0.2s ease; }
+
+    /* Footer */
+    .site-footer {
+      border-top: 1px solid var(--line);
+      padding: 1rem 1.25rem;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--chalk-muted);
+    }
+
+    /* Print Styles for Final Score Summary */
+    @media print {
+      body { background: #fff !important; color: #111 !important; }
+      body::before, body::after, .top-bar, .site-footer, #confetti-canvas, .no-print { display: none !important; }
+      .broadsheet-frame { background: #fff !important; color: #111 !important; box-shadow: none !important; border: 1px solid #222 !important; }
+      .chalk-table th, .chalk-table td { color: #111 !important; border-color: #999 !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="confetti-canvas"></canvas>
+
+  <div class="app-shell">
+    <!-- Persistent Top Pub Bar -->
+    <header class="top-bar no-print">
+      <div class="top-bar-inner">
+        <button class="brand-btn" onclick="switchView('home')">
+          <span class="brand-stamp">L&rsquo;Q</span>
+          <div>
+            <div class="brand-title">Leon&rsquo;s Christmas Pub Quiz</div>
+            <div class="brand-sub">Est. 2026 &bull; 10-Round Family Trivia</div>
+          </div>
+        </button>
+
+        <nav class="nav-actions">
+          <button class="btn btn-sm" onclick="switchView('home')">Lobby</button>
+          <button class="btn btn-sm" onclick="switchView('quiz')">Live Stage</button>
+          <button class="btn btn-sm" onclick="switchView('leaderboard')">Leaderboard</button>
+          <button class="btn btn-sm" onclick="switchView('editor')">Ledger Editor</button>
+          <button class="btn btn-sm" id="sound-toggle-btn" onclick="toggleSound()">Sound: On</button>
+        </nav>
+      </div>
+    </header>
+
+    <main class="main-container">
+
+      <!-- =================================================================
+           VIEW 1: HOME / LOBBY (THE PUB BOARD)
+           ================================================================= -->
+      <section id="view-home" class="view active">
+        <div class="broadsheet-frame oxblood-panel corner-ornament masthead">
+          <span class="orn tl"></span><span class="orn tr"></span><span class="orn bl"></span><span class="orn br"></span>
+
+          <div class="stamp-badge">EST. 2026 &bull; BOXING DAY &amp; CHRISTMAS EVE TRIVIA</div>
+          <h1>Leon&rsquo;s Christmas Pub Quiz</h1>
+          <div class="subtitle">The Annual Ten-Round Family Showdown</div>
+
+          <div class="ornate-rule"><span>&#10022;</span></div>
+
+          <p>
+            Ten rounds of cinema, carols, mince-pie lore, cryptic dingbats, gaming, geography, history, and a closest-to-the-pin showdown.
+            Each team holds <strong>one Joker card</strong> to double their points on any round of their choosing.
+          </p>
+
+          <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:0.75rem;">
+            <button class="btn btn-brass btn-lg" onclick="startQuiz(0, 0)">Start Tonight&rsquo;s Quiz</button>
+            <button class="btn btn-lg" onclick="switchView('editor')">Customise Questions</button>
+          </div>
+        </div>
+
+        <div class="lobby-grid">
+          <!-- Team Registration Ledger -->
+          <div class="broadsheet-frame corner-ornament panel-pad">
+            <span class="orn tl"></span><span class="orn tr"></span><span class="orn bl"></span><span class="orn br"></span>
+
+            <h2 class="panel-heading">Team Registration Ledger</h2>
+            <div class="panel-meta" id="lobby-team-meta">0 Teams Registered &bull; 1 Joker Each</div>
+
+            <form class="team-form" onsubmit="addTeamFromForm(event)">
+              <input id="new-team-name" class="text-input" type="text" maxlength="32" placeholder="Enter team name..." required />
+              <button class="btn btn-brass" type="submit">Add</button>
+            </form>
+
+            <div class="swatch-row">
+              <span style="font-family:var(--font-mono); font-size:0.65rem; text-transform:uppercase; letter-spacing:0.1em; color:var(--chalk); margin-right:0.25rem;">Badge:</span>
+              <div id="swatch-picker" style="display:flex; gap:0.4rem;"></div>
+            </div>
+
+            <div id="lobby-team-list" class="team-ledger-list"></div>
+          </div>
+
+          <!-- Round Selection Pub Menu Board -->
+          <div class="broadsheet-frame corner-ornament panel-pad">
+            <span class="orn tl"></span><span class="orn tr"></span><span class="orn bl"></span><span class="orn br"></span>
+
+            <h2 class="panel-heading">Tonight&rsquo;s Programme</h2>
+            <div class="panel-meta" id="lobby-round-meta">Rounds I &ndash; X</div>
+
+            <div id="lobby-round-menu" class="menu-round-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           VIEW 2: TV PRESENTATION MODE (LIVE HOST STAGE)
+           ================================================================= -->
+      <section id="view-quiz" class="view">
+        <div class="quiz-top-strip no-print">
+          <div class="round-tab-row" id="quiz-round-tabs"></div>
+          <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
+            <button class="btn btn-sm" id="toggle-ledger-btn" onclick="toggleScoreLedger()">Score Ledger (S)</button>
+            <button class="btn btn-sm" onclick="switchView('leaderboard')">Half-Time / Podium</button>
+          </div>
+        </div>
+
+        <div class="quiz-layout ledger-open" id="quiz-layout">
+          <!-- Main Presentation Stage -->
+          <div class="broadsheet-frame corner-ornament quiz-stage">
+            <span class="orn tl"></span><span class="orn tr"></span><span class="orn bl"></span><span class="orn br"></span>
+
+            <div class="stage-header">
+              <div style="display:flex; align-items:center; gap:0.9rem;">
+                <div class="round-seal">
+                  <span style="font-size:0.55rem; letter-spacing:0.12em;">ROUND</span>
+                  <span id="stage-round-roman" style="font-family:var(--font-display); font-size:1.35rem; font-weight:800; line-height:1;">I</span>
+                </div>
+                <div>
+                  <div id="stage-round-title" style="font-family:var(--font-display); font-size:1.45rem; font-weight:700; color:var(--brass-light);">
+                    Cinema &amp; Festive Telly
+                  </div>
+                  <div id="stage-q-counter" style="font-family:var(--font-mono); font-size:0.76rem; color:var(--chalk); letter-spacing:0.1em; text-transform:uppercase;">
+                    Question 1 of 7
+                  </div>
+                </div>
+              </div>
+
+              <!-- Brass-Dial SVG Timer -->
+              <div class="timer-widget no-print">
+                <div class="dial-wrap">
+                  <svg viewBox="0 0 60 60" width="58" height="58">
+                    <circle cx="30" cy="30" r="26" fill="none" stroke="rgba(201,162,75,0.2)" stroke-width="4" />
+                    <circle id="timer-ring" cx="30" cy="30" r="26" fill="none" stroke="#c9a24b" stroke-width="4"
+                            stroke-dasharray="163.36" stroke-dashoffset="0"
+                            transform="rotate(-90 30 30)" style="transition: stroke-dashoffset 0.25s linear, stroke 0.2s;" />
+                  </svg>
+                  <div id="timer-display" class="dial-time">30</div>
+                </div>
+                <div style="display:flex; flex-direction:column; gap:0.3rem;">
+                  <div style="display:flex; gap:0.25rem;">
+                    <button class="btn btn-sm" id="timer-toggle-btn" onclick="toggleTimer()">Start</button>
+                    <button class="btn btn-sm" onclick="resetTimer()">Reset</button>
+                  </div>
+                  <div style="display:flex; gap:0.2rem;">
+                    <button class="btn btn-sm" id="mode-30-btn" onclick="setTimerMode(30)">30s</button>
+                    <button class="btn btn-sm" id="mode-60-btn" onclick="setTimerMode(60)">60s</button>
+                    <button class="btn btn-sm" id="mode-off-btn" onclick="setTimerMode(0)">Off</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Question Body -->
+            <div class="stage-body">
+              <h2 id="stage-question-text" class="question-text">Loading question...</h2>
+
+              <!-- Cryptic Typographic Dingbat Card (Round IV) -->
+              <div id="stage-dingbat-wrap" style="display:none;">
+                <div id="stage-dingbat-box" class="dingbat-box"></div>
+              </div>
+
+              <!-- Optional Clue -->
+              <div id="stage-clue" class="clue-pill" style="display:none;"></div>
+
+              <!-- Closest-to-the-Pin Tool (Round VI) -->
+              <div id="stage-pin-tool" class="pin-panel" style="display:none;"></div>
+
+              <!-- Reveal Answer Button / Stamped Answer -->
+              <div>
+                <button id="reveal-btn" class="btn btn-oxblood btn-lg" onclick="revealAnswer()">
+                  Reveal Answer
+                </button>
+              </div>
+
+              <div id="answer-stamp" class="answer-stamp" style="display:none;">
+                <div class="answer-stamp-label">Official Answer</div>
+                <div id="answer-value" class="answer-stamp-value"></div>
+                <div id="answer-note" class="answer-stamp-note" style="display:none;"></div>
+              </div>
+            </div>
+
+            <!-- Navigation Footer -->
+            <div class="stage-footer no-print">
+              <button class="btn" id="prev-btn" onclick="prevQuestion()">&larr; Previous</button>
+              <div class="shortcut-hint">Keys: [Space] Reveal &bull; [&larr;/&rarr;] Move &bull; [T] Timer &bull; [S] Ledger</div>
+              <button class="btn btn-brass" id="next-btn" onclick="nextQuestion()">Next Question &rarr;</button>
+            </div>
+          </div>
+
+          <!-- Scorekeeper Ledger Sidebar -->
+          <aside id="score-ledger-sidebar" class="broadsheet-frame corner-ornament ledger-sidebar no-print">
+            <span class="orn tl"></span><span class="orn tr"></span><span class="orn bl"></span><span class="orn br"></span>
+
+            <div style="display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid var(--line); padding-bottom:0.65rem; margin-bottom:0.85rem;">
+              <div>
+                <div style="font-family:var(--font-display); font-size:1.3rem; font-weight:700; color:var(--brass-light);">Scorekeeper Ledger</div>
+                <div id="ledger-round-indicator" style="font-family:var(--font-mono); font-size:0.66rem; color:var(--chalk); text-transform:uppercase; letter-spacing:0.1em;">
+                  Scoring Round I
+                </div>
+              </div>
+            </div>
+
+            <div id="ledger-teams-list"></div>
+
+            <p style="font-family:var(--font-mono); font-size:0.64rem; color:var(--chalk-muted); line-height:1.4; margin:0.75rem 0 0;">
+              Toggling <strong>Joker 2&times;</strong> marks that team&rsquo;s single Joker for the night on this round and automatically doubles points awarded here.
+            </p>
+          </aside>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           VIEW 3: HALF-TIME & FINAL LEADERBOARD / PODIUM
+           ================================================================= -->
+      <section id="view-leaderboard" class="view">
+        <div class="broadsheet-frame oxblood-panel corner-ornament" style="padding:2rem 1.5rem; text-align:center; margin-bottom:1.75rem;">
+          <span class="orn tl"></span><span class="orn tr"></span><span class="orn bl"></span><span class="orn br"></span>
+          <div class="stamp-badge">Official Standings</div>
+          <h2 style="font-family:var(--font-display); font-size:clamp(2.1rem,4vw,3.3rem); margin:0.5rem 0 0.25rem; color:var(--parchment);">
+            Leon&rsquo;s Pub Quiz Standings
+          </h2>
+          <p style="font-style:italic; font-size:1.2rem; color:var(--brass-light); margin:0 0 1.25rem;">
+            Total scores across all 10 rounds including Joker 2&times; plays
+          </p>
+          <div class="no-print" style="display:flex; flex-wrap:wrap; justify-content:center; gap:0.6rem;">
+            <button class="btn btn-brass" onclick="launchGoldLeafConfetti()">Celebrate Winner</button>
+            <button class="btn" onclick="window.print()">Print / Export Summary</button>
+            <button class="btn" onclick="switchView('quiz')">Return to Stage</button>
+            <button class="btn btn-oxblood" onclick="confirmResetScores()">Reset Scores</button>
+          </div>
+        </div>
+
+        <!-- Winner Reveal Podium -->
+        <div id="podium-grid" class="podium-grid"></div>
+
+        <!-- Chalked Round-by-Round Table -->
+        <div class="broadsheet-frame corner-ornament panel-pad">
+          <span class="orn tl"></span><span class="orn tr"></span><span class="orn bl"></span><span class="orn br"></span>
+          <h3 class="panel-heading" style="margin-bottom:0.85rem;">Round-by-Round Breakdown</h3>
+          <div class="chalk-table-wrap">
+            <table class="chalk-table" id="leaderboard-table"></table>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           VIEW 4: CUSTOM QUESTION LEDGER (EDITOR)
+           ================================================================= -->
+      <section id="view-editor" class="view">
+        <div class="broadsheet-frame corner-ornament panel-pad" style="margin-bottom:1.25rem; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:1rem;">
+          <span class="orn tl"></span><span class="orn tr"></span><span class="orn bl"></span><span class="orn br"></span>
+          <div>
+            <h2 class="panel-heading">Custom Question Ledger</h2>
+            <div class="panel-meta" style="margin-bottom:0;">Index Card Drawer &bull; Saved Locally in Browser</div>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:0.5rem;">
+            <button class="btn btn-sm" onclick="exportQuizJSON()">Export JSON</button>
+            <label class="btn btn-sm" style="cursor:pointer;">
+              Import JSON
+              <input type="file" accept="application/json" style="display:none;" onchange="importQuizJSON(event)" />
+            </label>
+            <button class="btn btn-sm btn-oxblood" onclick="confirmResetQuestions()">Restore Defaults</button>
+          </div>
+        </div>
+
+        <div id="editor-round-tabs" class="round-tab-row" style="margin-bottom:1.1rem;"></div>
+
+        <!-- Add / Edit Form -->
+        <div class="broadsheet-frame corner-ornament panel-pad" style="margin-bottom:1.25rem;">
+          <span class="orn tl"></span><span class="orn tr"></span><span class="orn bl"></span><span class="orn br"></span>
+          <h3 id="editor-form-heading" class="panel-heading" style="font-size:1.35rem; margin-bottom:0.9rem;">Add Card to Round</h3>
+
+          <form onsubmit="saveEditorQuestion(event)" class="editor-form-grid">
+            <input type="hidden" id="edit-index" value="-1" />
+            <div class="span-2">
+              <label class="field-label" for="edit-question">Question</label>
+              <input id="edit-question" class="text-input" required placeholder="Write the question..." />
+            </div>
+            <div>
+              <label class="field-label" for="edit-answer">Official Answer</label>
+              <input id="edit-answer" class="text-input" required placeholder="Write the answer..." />
+            </div>
+            <div>
+              <label class="field-label" for="edit-clue">Clue or Dingbat Text (optional)</label>
+              <input id="edit-clue" class="text-input" placeholder="Shown before reveal..." />
+            </div>
+            <div class="span-2">
+              <label class="field-label" for="edit-note">Pub Fact / Host Bonus Note (optional)</label>
+              <input id="edit-note" class="text-input" placeholder="Read aloud after the answer stamp..." />
+            </div>
+            <div class="span-2" style="display:flex; gap:0.5rem;">
+              <button class="btn btn-brass" type="submit" id="editor-save-btn">File Card</button>
+              <button class="btn" type="button" id="editor-cancel-btn" style="display:none;" onclick="cancelEdit()">Cancel</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Existing Cards -->
+        <div class="broadsheet-frame corner-ornament panel-pad">
+          <span class="orn tl"></span><span class="orn tr"></span><span class="orn bl"></span><span class="orn br"></span>
+          <h3 id="editor-list-heading" class="panel-heading" style="font-size:1.35rem; margin-bottom:0.9rem;">Filed Cards</h3>
+          <div id="editor-cards-list"></div>
+        </div>
+      </section>
+
+    </main>
+
+    <footer class="site-footer no-print">
+      Leon&rsquo;s Christmas Pub Quiz &bull; Hosted Offline &amp; Self-Contained &bull; Cheers &amp; Merry Christmas
+    </footer>
+  </div>
+
+  <!-- Confirmation Modal -->
+  <div id="modal-backdrop" class="modal-backdrop no-print">
+    <div class="broadsheet-frame oxblood-panel corner-ornament modal-box">
+      <span class="orn tl"></span><span class="orn tr"></span><span class="orn bl"></span><span class="orn br"></span>
+      <h3 id="modal-title" style="font-family:var(--font-display); font-size:1.65rem; color:var(--brass-light); margin:0 0 0.5rem;">Confirm</h3>
+      <p id="modal-msg" style="font-size:1.12rem; color:var(--parchment); margin:0 0 1.25rem; line-height:1.4;"></p>
+      <div id="modal-buttons" style="display:flex; justify-content:center; gap:0.6rem;"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notice -->
+  <div id="toast" class="toast no-print"></div>
+
+  <script>
+    // =========================================================================
+    // CONSTANTS & DEFAULT DATA (10 Rounds, 62 UK-friendly Family Questions)
+    // =========================================================================
+    const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
+    const SWATCHES = ['#7a1f24', '#c9a24b', '#1e352a', '#2b4c5e', '#6d4c3d', '#4b3b52'];
+
+    const DEFAULT_ROUNDS = [
+      {
+        id: 'cinema',
+        title: 'Cinema & Festive Telly',
+        subtitle: 'Films, Christmas specials, and unforgettable lines',
+        type: 'standard',
+        questions: [
+          {
+            question: "In 'The Muppet Christmas Carol', who plays Ebenezer Scrooge alongside Michael Caine’s Kermit-led cast?",
+            answer: "Michael Caine himself!",
+            clue: "Kermit plays Bob Cratchit, and Miss Piggy plays Emily Cratchit.",
+            note: "Caine famously told the director he would play Scrooge as if he were performing with the Royal Shakespeare Company."
+          },
+          {
+            question: "Which 2003 film features Bill Nighy releasing the questionable festive single 'Christmas Is All Around'?",
+            answer: "Love Actually",
+            clue: "His character is ageing rock star Billy Mack.",
+            note: "Billy promises to appear naked on television if it reaches Christmas Number One."
+          },
+          {
+            question: "In the Gavin & Stacey Christmas Special, what famous family row happens around the dinner table in 2008?",
+            answer: "Who owns the salad / Smithy’s Christmas dinner rant about the turkey and trimmings",
+            clue: "He refuses to share a single plate with everyone else.",
+            note: "Over 12 million viewers tuned into the show's 2024 finale, making it the biggest UK scripted broadcast in years."
+          },
+          {
+            question: "In 'Home Alone', what is the name of the fictional gangster film Kevin uses to scare off the pizza boy and Marv?",
+            answer: "Angels with Filthy Souls",
+            clue: "“Keep the change, ya filthy animal.”",
+            note: "It was shot specifically for Home Alone as a parody of the 1938 film Angels with Dirty Faces."
+          },
+          {
+            question: "Which town do both Iris (Kate Winslet) and Amanda (Cameron Diaz) swap homes between in 'The Holiday'?",
+            answer: "Shere (Surrey) and Los Angeles",
+            clue: "Rosehill Cottage sits in the English countryside.",
+            note: "The exterior of Rosehill Cottage was built purely for the film and demolished right after filming wrapped."
+          },
+          {
+            question: "In 'The Vicar of Dibley' Christmas Special (1996), how many Christmas lunches does Geraldine Granger end up eating?",
+            answer: "Four",
+            clue: "She simply couldn't bear to say no to her parishioners.",
+            note: "Brussels sprouts feature heavily in her final heroic attempt."
+          },
+          {
+            question: "What is the first rule of the Code of the Elves in 'Elf'?",
+            answer: "Treat every day like Christmas",
+            clue: "Buddy recites it to Jovie in Gimbels.",
+            note: "Rule two: 'There's room for everyone on the Nice List.'"
+          }
+        ]
+      },
+      {
+        id: 'music',
+        title: 'The Music Hall',
+        subtitle: 'Carols, UK Christmas No. 1s, and lyric lore',
+        type: 'standard',
+        questions: [
+          {
+            question: "Which band finally claimed the UK Christmas Number One in 2023—39 years after the song was originally released?",
+            answer: "Wham! ('Last Christmas')",
+            clue: "First kept off the top spot by Band Aid in 1984.",
+            note: "In 2024 it did it again, becoming the first song ever to be UK Christmas No. 1 in two consecutive years."
+          },
+          {
+            question: "Complete the carol lyric: 'Good King Wenceslas looked out, on the Feast of...'",
+            answer: "Stephen",
+            clue: "Marked on the 26th of December.",
+            note: "The melody is actually adapted from a 13th-century Finnish spring carol called Tempus adest floridum."
+          },
+          {
+            question: "On the ninth day of Christmas, what did my true love send to me?",
+            answer: "Nine ladies dancing",
+            clue: "Between eight maids a-milking and ten lords a-leaping.",
+            note: "If you add every single gift together across all twelve verses, you end up with 364 gifts."
+          },
+          {
+            question: "Who wrote and originally sang the 1973 glam-rock stomp 'Merry Xmas Everybody'?",
+            answer: "Slade (Noddy Holder & Jim Lea)",
+            clue: "“So here it is, Merry Christmas…”",
+            note: "It is widely estimated to earn its writers over £500,000 a year in royalties."
+          },
+          {
+            question: "Which beloved Christmas song was originally composed in 1857 for Thanksgiving, and never once mentions Christmas?",
+            answer: "Jingle Bells",
+            clue: "Originally titled 'One Horse Open Sleigh'.",
+            note: "In 1965 it became the first song ever broadcast from space, played on harmonica and sleigh bells aboard Gemini 6."
+          },
+          {
+            question: "Which Irish-British festive duet features the opening line: 'It was Christmas Eve, babe, in the drunk tank'?",
+            answer: "Fairytale of New York (The Pogues & Kirsty MacColl)",
+            clue: "Released in November 1987.",
+            note: "Despite being regularly voted the UK's favourite Christmas song, it peaked at No. 2 behind the Pet Shop Boys."
+          },
+          {
+            question: "In 'We Wish You a Merry Christmas', what specific dessert do the carollers demand before they will leave?",
+            answer: "Figgy pudding",
+            clue: "“Now bring us some...”",
+            note: "Medieval figgy pudding was more like a rich, spiced porridge than today's steamed sponge."
+          }
+        ]
+      },
+      {
+        id: 'feast',
+        title: 'Feast & Tradition',
+        subtitle: 'Christmas dinner, mince pie lore, and global customs',
+        type: 'standard',
+        questions: [
+          {
+            question: "Before it became a sweet dried-fruit tart, what savoury main ingredient was traditionally baked inside a Tudor mince pie?",
+            answer: "Meat (typically mutton or beef)",
+            clue: "Hence the name 'mincemeat'.",
+            note: "Under a superstition from the Middle Ages, eating a mince pie on each of the 12 days of Christmas brings 12 months of happiness."
+          },
+          {
+            question: "Every year since 1947, which country has gifted the giant spruce Christmas tree standing in London’s Trafalgar Square?",
+            answer: "Norway",
+            clue: "Selected from the forests outside Oslo.",
+            note: "It is a gesture of gratitude for Britain's support during the Second World War."
+          },
+          {
+            question: "Who invented the British Christmas cracker in London in the 1840s after failing to sell French bonbons?",
+            answer: "Tom Smith",
+            clue: "Inspired by the crackle of logs in his fireplace.",
+            note: "The paper crowns came later, echoing the Roman winter festival of Saturnalia."
+          },
+          {
+            question: "In Japan, what fast-food meal has become a wildly popular Christmas Eve tradition since a 1974 ad campaign?",
+            answer: "KFC (Kentucky Fried Chicken)",
+            clue: "Millions of families pre-order buckets weeks in advance.",
+            note: "The slogan translated roughly to 'Kentucky for Christmas!'"
+          },
+          {
+            question: "What is the name of the traditional Italian domed sweet bread studded with raisins and candied citrus peel?",
+            answer: "Panettone",
+            clue: "Originates from Milan.",
+            note: "In English pubs, a classic Boxing Day trick is turning leftover panettone into bread-and-butter pudding."
+          },
+          {
+            question: "What small silver coin was traditionally hidden inside a British Christmas pudding to bring luck to the finder?",
+            answer: "A sixpence",
+            clue: "Withdrawn from circulation in 1980, though keepsake ones are still sold.",
+            note: "A button meant the finder would stay unmarried, and a ring predicted a wedding."
+          },
+          {
+            question: "Which royal couple made the German tradition of decorating an indoor Christmas tree wildly popular in Victorian Britain?",
+            answer: "Queen Victoria and Prince Albert",
+            clue: "After an 1848 illustration appeared in the Illustrated London News.",
+            note: "Within a decade, almost every middle-class parlour in Britain had one."
+          }
+        ]
+      },
+      {
+        id: 'dingbats',
+        title: 'Cryptic Dingbats & Wordplay',
+        subtitle: 'Solve the festive phrase from the typography',
+        type: 'dingbat',
+        questions: [
+          {
+            question: "Solve the festive dingbat:",
+            answer: "White Christmas",
+            dingbatHTML: `<span style="color:#b8b4a8; background:#161b18; padding:0.15rem 0.6rem; letter-spacing:0.14em;">CHRISTMAS</span>`,
+            clue: "Look at the colour of the word on the board.",
+            note: "No snow required to get the point."
+          },
+          {
+            question: "Solve the festive dingbat:",
+            answer: "Silent Night",
+            dingbatHTML: `<div style="display:flex; flex-direction:column; align-items:center;"><span>N I G H T</span><span style="font-size:0.75rem; letter-spacing:0.2em; color:#7a1f24; margin-top:0.25rem;">( shh... )</span></div>`,
+            clue: "Written by Joseph Mohr in Austria in 1818.",
+            note: "It was first performed with guitar accompaniment because the church organ was broken."
+          },
+          {
+            question: "Solve the festive dingbat:",
+            answer: "Under the Mistletoe",
+            dingbatHTML: `<div style="display:flex; flex-direction:column; align-items:center; gap:0.25rem;"><span style="border-bottom:2px solid #7a1f24; padding:0 0.5rem;">MISTLETOE</span><span>THE</span></div>`,
+            clue: "Look at the spatial arrangement.",
+            note: "Mistletoe berries are white, whereas holly berries are red."
+          },
+          {
+            question: "Solve the festive dingbat:",
+            answer: "Deck the Halls",
+            dingbatHTML: `<div style="font-size:1.15rem; letter-spacing:0.12em;">A&#9824; K&#9829; Q&#9827; J&#9830;<br><span style="border-top:2px solid #161b18; display:inline-block; margin-top:0.3rem; padding-top:0.2rem;">HALLS</span></div>`,
+            clue: "A pack of cards sits above the corridors.",
+            note: "The original Welsh song 'Nos Galan' is actually about New Year's Eve."
+          },
+          {
+            question: "Solve the festive dingbat:",
+            answer: "Rockin' Around the Christmas Tree",
+            dingbatHTML: `<div style="position:relative; padding:0.75rem 1.8rem;"><span style="font-size:1.1rem; display:block; color:#7a1f24;">R O C K</span><span style="font-size:1.1rem; display:block;">&#9650; TREE &#9650;</span><span style="font-size:1.1rem; display:block; color:#7a1f24;">K C O R</span></div>`,
+            clue: "A classic 1958 Brenda Lee tune.",
+            note: "Brenda Lee was only 13 years old when she recorded it."
+          },
+          {
+            question: "Solve the festive dingbat:",
+            answer: "Pigs in Blankets",
+            dingbatHTML: `<div style="border:4px double #161b18; padding:0.45rem 1rem; background:#e5dccb; letter-spacing:0.18em;">[ PIGS ]</div>`,
+            clue: "Tucked safely inside on the dinner plate.",
+            note: "In the US, 'pigs in a blanket' usually refers to sausages wrapped in pastry instead of bacon."
+          },
+          {
+            question: "Solve the festive dingbat:",
+            answer: "Three French Hens",
+            dingbatHTML: `<div style="font-size:1.1rem; letter-spacing:0.1em;">POULE &bull; POULE &bull; POULE</div>`,
+            clue: "Think of the third day of Christmas.",
+            note: "'Poule' is French for hen."
+          }
+        ]
+      },
+      {
+        id: 'general',
+        title: 'Quick-Fire General Knowledge',
+        subtitle: 'Winter nature, history, science, and 2026',
+        type: 'standard',
+        questions: [
+          {
+            question: "How many sides does a classic ice crystal snowflake always have?",
+            answer: "Six",
+            clue: "Dictated by the molecular bonding of frozen water.",
+            note: "They grow as hexagonal prisms before branching out into arms."
+          },
+          {
+            question: "In which ocean is Christmas Island—famous for its annual migration of millions of red crabs—located?",
+            answer: "The Indian Ocean",
+            clue: "It is an Australian external territory south of Java.",
+            note: "Captain William Mynors named it on Christmas Day in 1643."
+          },
+          {
+            question: "If Santa takes off from the exact geographic North Pole, in which compass direction is he travelling?",
+            answer: "South",
+            clue: "Don't overthink it.",
+            note: "From the North Pole, every single direction is south."
+          },
+          {
+            question: "Which reindeer shares its name with the Roman god of love?",
+            answer: "Cupid",
+            clue: "One of the original eight from the 1823 poem.",
+            note: "Rudolph wasn't created until 1939, for a Montgomery Ward department store colouring book."
+          },
+          {
+            question: "What are the three gifts brought by the Wise Men in the Gospel of Matthew?",
+            answer: "Gold, frankincense, and myrrh",
+            clue: "One precious metal and two aromatic tree resins.",
+            note: "The Bible never actually specifies there were exactly three Wise Men—only three gifts."
+          },
+          {
+            question: "In the Northern Hemisphere, what astronomical event marks the shortest day of the year around 21 December?",
+            answer: "The Winter Solstice",
+            clue: "From the Latin 'sol' (sun) and 'sistere' (to stand still).",
+            note: "After the solstice, daylight steadily increases again until June."
+          },
+          {
+            question: "Which planet will shine brightly as the classic 'Christmas Star' evening beacon in many winter skies, often mistaken for a star?",
+            answer: "Venus (or Jupiter during winter oppositions)",
+            clue: "The brightest natural object in the night sky after the Moon.",
+            note: "Unlike stars, planets don't twinkle because they appear as tiny discs rather than single points of light."
+          }
+        ]
+      },
+      {
+        id: 'pin',
+        title: 'Closest-to-the-Pin',
+        subtitle: 'Enter each team’s numerical guess — closest takes the round',
+        type: 'pin',
+        questions: [
+          {
+            question: "To the nearest million, how many turkeys are estimated to be eaten in the UK every Christmas?",
+            answer: "10 million",
+            targetNumber: 10000000,
+            clue: "Answer in whole numbers (e.g. 8000000).",
+            note: "Around 9 to 10 million turkeys are sold for UK Christmas tables every December."
+          },
+          {
+            question: "How many metres tall is the tallest artificial Christmas tree ever erected (built in Dortmund/Sri Lanka record attempts, using the Guinness tallest floating/artificial benchmark)?",
+            answer: "72 metres (Guinness record, Arkaim / Colombo 2016: 72.1 m)",
+            targetNumber: 72,
+            clue: "Guess in metres.",
+            note: "For comparison, the Trafalgar Square spruce is usually around 20 metres tall."
+          },
+          {
+            question: "In what year was the very first commercial Christmas card printed in London by Sir Henry Cole?",
+            answer: "1843",
+            targetNumber: 1843,
+            clue: "The exact same year Charles Dickens published A Christmas Carol!",
+            note: "Only 1,000 copies were printed; today surviving originals sell for tens of thousands of pounds."
+          },
+          {
+            question: "According to the lyrics of 'The Twelve Days of Christmas', how many total gifts are given if you count every verse cumulatively?",
+            answer: "364",
+            targetNumber: 364,
+            clue: "One short of a full year.",
+            note: "That includes 12 partridges in pear trees and 42 swans a-swimming!"
+          },
+          {
+            question: "Approximately how many Brussels sprouts (in millions) are consumed in the UK each Christmas season?",
+            answer: "750 million (approx.)",
+            targetNumber: 750,
+            clue: "Guess in millions (e.g. 500).",
+            note: "Love them or loathe them, UK growers harvest thousands of tonnes every winter."
+          },
+          {
+            question: "How many kilometres is it from London to the official Santa Claus Village in Rovaniemi, Lapland (straight-line distance)?",
+            answer: "2,180 km",
+            targetNumber: 2180,
+            clue: "Guess in kilometres.",
+            note: "That's roughly a 3.5-hour direct flight north across the Arctic Circle."
+          },
+          {
+            question: "In what year was the classic film 'It’s a Wonderful Life' first released in cinemas?",
+            answer: "1946",
+            targetNumber: 1946,
+            clue: "Directed by Frank Capra, starring James Stewart.",
+            note: "It was initially a box-office disappointment and only became a festive classic after its copyright lapsed in 1974."
+          }
+        ]
+      },
+      {
+        id: 'games',
+        title: 'Video Games & Festive Pop Culture',
+        subtitle: 'Winter levels, classic consoles, and geeky trivia',
+        type: 'standard',
+        questions: [
+          {
+            question: "What is the name of the icy, snow-covered first level in Super Mario 64 featuring a baby penguin you can return to its mother?",
+            answer: "Cool, Cool Mountain",
+            clue: "Also home to the giant sliding ice race.",
+            note: "Despite the cute premise, dropping the baby penguin off the cliff remains one of gaming's most infamous memes."
+          },
+          {
+            question: "In Minecraft, what festive visual change happens to every standard wooden chest on 24–26 December?",
+            answer: "They turn into wrapped Christmas presents",
+            clue: "Red and green ribbons with gold bows.",
+            note: "This Easter egg has been in the game every December since 2012."
+          },
+          {
+            question: "Which Sega Dreamcast/Xbox classic features 'Christmas NiGHTS into Dreams', a special festive sampler released in 1996?",
+            answer: "NiGHTS into Dreams",
+            clue: "It used the console's internal clock to unlock seasonal content.",
+            note: "Playing it in December transformed the entire Spring Valley stage into a snowy wonderland."
+          },
+          {
+            question: "In 'The Legend of Zelda: Majora’s Mask', which snowy region is home to the Goron Village?",
+            answer: "Snowhead",
+            clue: "In the northern mountains of Termina.",
+            note: "Defeating Goht melts the eternal winter and brings spring back to the mountain."
+          },
+          {
+            question: "Which 2016 hero shooter by Blizzard runs an annual 'Winter Wonderland' event featuring Mei’s Snowball Offensive?",
+            answer: "Overwatch (and Overwatch 2)",
+            clue: "Mei is a climatologist from Xi'an.",
+            note: "Players can also play Yeti Hunt, a 5-vs-1 mode starring Winston."
+          },
+          {
+            question: "In 'Animal Crossing: New Horizons', what is the name of the black-nosed reindeer who hosts Toy Day on 24 December?",
+            answer: "Jingle",
+            clue: "He wears a red Santa coat and hat.",
+            note: "Jingle asks you to help deliver presents to all your villagers in exchange for festive DIY recipes."
+          }
+        ]
+      },
+      {
+        id: 'geography',
+        title: 'Geography & Winter Around the World',
+        subtitle: 'Global Christmas customs, snowy capitals, and Santa’s route',
+        type: 'standard',
+        questions: [
+          {
+            question: "In which Finnish Lapland city is the official hometown of Santa Claus located right on the Arctic Circle?",
+            answer: "Rovaniemi",
+            clue: "Capital of the Lapland region.",
+            note: "Santa's main post office there receives around half a million letters every year from nearly 200 countries."
+          },
+          {
+            question: "In Australia and New Zealand, what season is it when Christmas Day arrives?",
+            answer: "Summer",
+            clue: "Barbecues on Bondi Beach are a classic tradition.",
+            note: "25 December falls just a few days after the Southern Hemisphere's summer solstice."
+          },
+          {
+            question: "Which European country celebrates 'La Befana', a kind old witch who delivers sweets and gifts to children on Epiphany Eve (5 January)?",
+            answer: "Italy",
+            clue: "She rides a broomstick down chimneys.",
+            note: "Naughty children are traditionally left a lump of black sugar 'coal'."
+          },
+          {
+            question: "Which island nation in the North Atlantic has 13 mischievous 'Yule Lads' who visit children on the 13 nights leading up to Christmas?",
+            answer: "Iceland",
+            clue: "Their names include Spoon-Licker and Door-Slammer.",
+            note: "They also have a terrifying giant cat called the Yule Cat who eats anyone without new clothes."
+          },
+          {
+            question: "In which South American country is 'Nochebuena' celebrated with huge fireworks displays and giant glowing paper lanterns called 'farolitos'?",
+            answer: "Colombia (and similarly across parts of Mexico/Latin America)",
+            clue: "Colombia's Christmas season officially kicks off on Día de las Velitas (7 December).",
+            note: "Millions of candles and lanterns line the streets of Bogotá and Medellín."
+          },
+          {
+            question: "Which Nordic capital city is the closest major capital to the geographic North Pole—even further north than Oslo and Stockholm?",
+            answer: "Reykjavik (Iceland)",
+            clue: "Sits at 64°08′N latitude.",
+            note: "In late December, Reykjavik only sees around 4 hours of daylight each day."
+          }
+        ]
+      },
+      {
+        id: 'history',
+        title: 'History, Folklore & Myth',
+        subtitle: 'Victorian Christmas, Yule, Santa origins, and historic dates',
+        type: 'standard',
+        questions: [
+          {
+            question: "What was the name of the famous spontaneous cease-fire along the Western Front during World War I in December 1914?",
+            answer: "The Christmas Truce",
+            clue: "Soldiers sang carols across No Man's Land and famously played football.",
+            note: "British and German troops exchanged tobacco, chocolate, and plum puddings."
+          },
+          {
+            question: "Which 4th-century Christian bishop of Myra (in modern-day Turkey) is the historical inspiration for Santa Claus?",
+            answer: "Saint Nicholas",
+            clue: "Known as 'Sinterklaas' in the Netherlands.",
+            note: "Legend says he tossed bags of gold coins through the window of a poor family, landing in stockings drying by the fire."
+          },
+          {
+            question: "In Charles Dickens’ 'A Christmas Carol' (1843), what is the full name of Ebenezer Scrooge’s deceased business partner?",
+            answer: "Jacob Marley",
+            clue: "He appears wrapped in heavy iron chains and cash boxes.",
+            note: "Dickens famously wrote the entire novella in just six weeks."
+          },
+          {
+            question: "In ancient Norse and Germanic winter folklore, what festival celebrated the return of the sun around the winter solstice—giving us the word for a festive log?",
+            answer: "Yule",
+            clue: "Burning a giant oak log was thought to ward off evil spirits.",
+            note: "Even today, 'Yuletide' remains a classic synonym for the Christmas season."
+          },
+          {
+            question: "In 1647, which English leader’s Parliament officially passed an ordinance abolishing the celebration of Christmas?",
+            answer: "Oliver Cromwell (the Long Parliament)",
+            clue: "Puritan leaders viewed feasting and revelry as too unruly.",
+            note: "Christmas wasn't legally restored in England until the Restoration of King Charles II in 1660."
+          },
+          {
+            question: "Which American department store commissioned the 1939 booklet that introduced Rudolph the Red-Nosed Reindeer?",
+            answer: "Montgomery Ward",
+            clue: "Written by copywriter Robert L. May.",
+            note: "2.4 million free copies were handed out to shoppers in its very first Christmas."
+          }
+        ]
+      },
+      {
+        id: 'finale',
+        title: 'The Grand Finale',
+        subtitle: 'High-stakes mixed bag, rapid fire, and bonus points',
+        type: 'standard',
+        questions: [
+          {
+            question: "BONUS (2 pts): Name BOTH actors who played the Wet Bandits / Sticky Bandits in 'Home Alone' (1990) and 'Home Alone 2' (1992).",
+            answer: "Joe Pesci (Harry Lime) and Daniel Stern (Marv Murchins)",
+            clue: "Award 1 point for each surname.",
+            note: "Joe Pesci deliberately avoided Macaulay Culkin on set so the young actor would be genuinely nervous around him."
+          },
+          {
+            question: "In the famous poem 'A Visit from St. Nicholas' ('Twas the Night Before Christmas'), name at least FOUR of the eight original reindeer.",
+            answer: "Dasher, Dancer, Prancer, Vixen, Comet, Cupid, Donner, and Blitzen",
+            clue: "Remember: Rudolph wasn't invented until 1939!",
+            note: "Donner and Blitzen come from the Dutch/German words for 'thunder' and 'lightning'."
+          },
+          {
+            question: "What chemical element shares its name with the shiny metal often used on vintage Christmas tree tinsel—before lead was banned?",
+            answer: "Tin (or Silver / Aluminium in modern versions)",
+            clue: "Originally made from real shredded silver in 17th-century Germany.",
+            note: "That's why older films show tinsel catching warm candlelight so vividly."
+          },
+          {
+            question: "In 'The Polar Express', what is the very first gift of Christmas that the young hero asks Santa for?",
+            answer: "A silver bell from Santa’s sleigh",
+            clue: "Only those who still truly believe can hear it ring.",
+            note: "It falls out of a hole in his dressing-gown pocket, only to reappear under the tree on Christmas morning."
+          },
+          {
+            question: "Tie-Breaker style finale: How many points are left on the table across a perfect night of Leon's Pub Quiz? Don't calculate—just answer: What does 'Noël' originally derive from in French/Latin?",
+            answer: "Natalis (meaning 'birth' / 'birthday')",
+            clue: "From the Latin 'dies natalis'.",
+            note: "Thanks for playing Leon's Christmas Pub Quiz—add up those final Joker multipliers and head to the podium!"
+          }
+        ]
+      }
+    ];
+
+    const DEFAULT_TEAMS = [
+      { id: 't1', name: 'The Mince Spies', color: '#7a1f24', jokerRound: null, roundScores: {} },
+      { id: 't2', name: 'Sleigh & Order', color: '#c9a24b', jokerRound: null, roundScores: {} },
+      { id: 't3', name: 'Yule Be Sorry', color: '#2b4c5e', jokerRound: null, roundScores: {} }
+    ];
+
+    // =========================================================================
+    // STATE & LOCAL STORAGE
+    // =========================================================================
+    const STORE_ROUNDS = 'leons_christmas_quiz_rounds_v1';
+    const STORE_TEAMS = 'leons_christmas_quiz_teams_v1';
+
+    let rounds = loadStorage(STORE_ROUNDS, DEFAULT_ROUNDS);
+    let teams = loadStorage(STORE_TEAMS, DEFAULT_TEAMS);
+
+    let currentView = 'home';
+    let activeRoundIdx = 0;
+    let activeQIdx = 0;
+    let editorRoundIdx = 0;
+    let answerRevealed = false;
+    let ledgerOpen = true;
+    let selectedSwatch = SWATCHES[0];
+
+    // Timer state
+    let timerMode = 30; // 30, 60, or 0 (off)
+    let timerLeft = 30;
+    let timerHandle = null;
+
+    // Audio
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    // Closest-to-the-Pin guesses per question key
+    let pinGuesses = {};
+
+    function loadStorage(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        if (!raw) return JSON.parse(JSON.stringify(fallback));
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) && parsed.length ? parsed : JSON.parse(JSON.stringify(fallback));
+      } catch (e) {
+        return JSON.parse(JSON.stringify(fallback));
+      }
+    }
+
+    function saveStorage() {
+      try {
+        localStorage.setItem(STORE_ROUNDS, JSON.stringify(rounds));
+        localStorage.setItem(STORE_TEAMS, JSON.stringify(teams));
+      } catch (e) {}
+    }
+
+    function teamRoundPoints(team, roundId) {
+      const base = Number((team.roundScores && team.roundScores[roundId]) || 0);
+      return team.jokerRound === roundId ? base * 2 : base;
+    }
+
+    function teamTotalScore(team) {
+      return rounds.reduce((sum, r) => sum + teamRoundPoints(team, r.id), 0);
+    }
+
+    function formatScore(n) {
+      if (Number.isInteger(n)) return String(n);
+      const whole = Math.floor(Math.abs(n));
+      const sign = n < 0 ? '-' : '';
+      return whole === 0 ? `${sign}½` : `${sign}${whole}½`;
+    }
+
+    // =========================================================================
+    // WEB AUDIO API (Warm Pub Bell, Mechanical Click, Brass Fanfare)
+    // =========================================================================
+    function getCtx() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    }
+
+    function tone(freq, delay, dur, type = 'triangle', vol = 0.08) {
+      if (!soundEnabled) return;
+      const ctx = getCtx();
+      if (!ctx) return;
+      const t = ctx.currentTime + delay;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, t);
+      gain.gain.setValueAtTime(0.0001, t);
+      gain.gain.exponentialRampToValueAtTime(vol, t + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + dur + 0.03);
+    }
+
+    function playClick() { tone(240, 0, 0.04, 'square', 0.025); }
+    function playPubBell() {
+      tone(880, 0, 0.7, 'sine', 0.1);
+      tone(1320, 0, 0.45, 'triangle', 0.05);
+      tone(880, 0.18, 0.65, 'sine', 0.07);
+    }
+    function playStampSound() {
+      tone(130, 0, 0.12, 'triangle', 0.14);
+      tone(523.25, 0.04, 0.3, 'triangle', 0.07);
+      tone(659.25, 0.12, 0.35, 'triangle', 0.07);
+    }
+    function playFanfare() {
+      [392.0, 523.25, 659.25, 783.99].forEach((f, i) => tone(f, i * 0.12, 0.55, 'triangle', 0.09));
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById('sound-toggle-btn').textContent = soundEnabled ? 'Sound: On' : 'Sound: Off';
+      showToast(soundEnabled ? 'Sound enabled' : 'Sound muted');
+    }
+
+    // =========================================================================
+    // NAVIGATION
+    // =========================================================================
+    function switchView(view) {
+      currentView = view;
+      document.querySelectorAll('.view').forEach(el => el.classList.remove('active'));
+      document.getElementById(`view-${view}`).classList.add('active');
+      if (view === 'home') renderLobby();
+      if (view === 'quiz') renderQuiz();
+      if (view === 'leaderboard') renderLeaderboard();
+      if (view === 'editor') renderEditor();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function startQuiz(rIdx = 0, qIdx = 0) {
+      activeRoundIdx = rIdx;
+      activeQIdx = qIdx;
+      answerRevealed = false;
+      resetTimer();
+      playClick();
+      switchView('quiz');
+    }
+
+    // =========================================================================
+    // LOBBY RENDERING
+    // =========================================================================
+    function renderLobby() {
+      // Swatches
+      document.getElementById('swatch-picker').innerHTML = SWATCHES.map(c => `
+        <button type="button" class="swatch-btn ${c === selectedSwatch ? 'selected' : ''}"
+                style="background:${c};" onclick="selectSwatch('${c}')" aria-label="Team badge colour"></button>
+      `).join('');
+
+      document.getElementById('lobby-team-meta').textContent = `${teams.length} Team${teams.length === 1 ? '' : 's'} Registered • 1 Joker Each`;
+      const teamList = document.getElementById('lobby-team-list');
+      if (!teams.length) {
+        teamList.innerHTML = `<div style="text-align:center; padding:1.5rem; color:var(--chalk); border:1px dashed var(--line); font-style:italic;">No teams on the ledger yet.</div>`;
+      } else {
+        teamList.innerHTML = teams.map((t, i) => {
+          const jokerText = t.jokerRound ? 'Joker Played' : 'Joker Ready';
+          const jokerCls = t.jokerRound ? 'used' : 'available';
+          return `
+            <div class="team-ledger-row">
+              <div style="display:flex; align-items:center; gap:0.65rem; flex:1; min-width:0;">
+                <span class="team-dot" style="background:${t.color || SWATCHES[0]};"></span>
+                <input class="team-name-edit" value="${esc(t.name)}" onchange="renameTeam(${i}, this.value)" />
+              </div>
+              <span class="joker-pill ${jokerCls}">${jokerText}</span>
+              <span style="font-family:var(--font-mono); font-size:0.8rem; color:var(--brass-light); font-weight:700; min-width:44px; text-align:right;">
+                ${formatScore(teamTotalScore(t))}
+              </span>
+              <button class="btn btn-sm" style="padding:0.2rem 0.48rem;" onclick="removeTeam(${i})" title="Remove">×</button>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const totalQ = rounds.reduce((s, r) => s + r.questions.length, 0);
+      document.getElementById('lobby-round-meta').textContent = `Rounds I – ${ROMAN[rounds.length - 1] || rounds.length} • ${totalQ} Questions`;
+
+      document.getElementById('lobby-round-menu').innerHTML = rounds.map((r, i) => `
+        <button class="menu-round-item" onclick="startQuiz(${i}, 0)">
+          <div style="display:flex; align-items:center; gap:0.85rem;">
+            <span class="menu-roman">${ROMAN[i] || i + 1}</span>
+            <div>
+              <div class="menu-title">${esc(r.title)}</div>
+              <div class="menu-desc">${esc(r.subtitle || '')}</div>
+            </div>
+          </div>
+          <span class="menu-count">${r.questions.length} Qs</span>
+        </button>
+      `).join('');
+    }
+
+    function selectSwatch(c) { selectedSwatch = c; renderLobby(); }
+
+    function addTeamFromForm(e) {
+      e.preventDefault();
+      const input = document.getElementById('new-team-name');
+      const name = input.value.trim();
+      if (!name) return;
+      teams.push({
+        id: 't_' + Date.now(),
+        name,
+        color: selectedSwatch,
+        jokerRound: null,
+        roundScores: {}
+      });
+      input.value = '';
+      selectedSwatch = SWATCHES[(teams.length) % SWATCHES.length];
+      saveStorage();
+      playClick();
+      renderLobby();
+    }
+
+    function renameTeam(i, val) {
+      const cleaned = val.trim();
+      if (!cleaned) return renderLobby();
+      teams[i].name = cleaned;
+      saveStorage();
+    }
+
+    function removeTeam(i) {
+      teams.splice(i, 1);
+      saveStorage();
+      renderLobby();
+    }
+
+    // =========================================================================
+    // LIVE TV QUIZ STAGE
+    // =========================================================================
+    function renderQuiz() {
+      const round = rounds[activeRoundIdx];
+      document.getElementById('quiz-round-tabs').innerHTML = rounds.map((r, i) => `
+        <button class="btn btn-sm ${i === activeRoundIdx ? 'btn-active' : ''}" onclick="startQuiz(${i}, 0)">
+          R${ROMAN[i] || i + 1}
+        </button>
+      `).join('');
+
+      document.getElementById('stage-round-roman').textContent = ROMAN[activeRoundIdx] || activeRoundIdx + 1;
+      document.getElementById('stage-round-title').textContent = round.title;
+      document.getElementById('ledger-round-indicator').textContent = `Scoring Round ${ROMAN[activeRoundIdx] || activeRoundIdx + 1}`;
+
+      const layout = document.getElementById('quiz-layout');
+      layout.classList.toggle('ledger-open', ledgerOpen);
+      document.getElementById('score-ledger-sidebar').style.display = ledgerOpen ? 'block' : 'none';
+
+      if (!round.questions.length) {
+        document.getElementById('stage-q-counter').textContent = '0 Questions';
+        document.getElementById('stage-question-text').textContent = 'No questions filed in this round yet.';
+        document.getElementById('stage-dingbat-wrap').style.display = 'none';
+        document.getElementById('stage-clue').style.display = 'none';
+        document.getElementById('stage-pin-tool').style.display = 'none';
+        document.getElementById('reveal-btn').style.display = 'none';
+        document.getElementById('answer-stamp').style.display = 'none';
+        renderLedger();
+        return;
+      }
+
+      if (activeQIdx >= round.questions.length) activeQIdx = round.questions.length - 1;
+      const q = round.questions[activeQIdx];
+
+      document.getElementById('stage-q-counter').textContent = `Question ${activeQIdx + 1} of ${round.questions.length}`;
+      document.getElementById('stage-question-text').textContent = q.question;
+
+      // Typographic Dingbat display
+      const dWrap = document.getElementById('stage-dingbat-wrap');
+      const dBox = document.getElementById('stage-dingbat-box');
+      if (q.dingbatHTML) {
+        dWrap.style.display = 'block';
+        dBox.innerHTML = q.dingbatHTML;
+      } else {
+        dWrap.style.display = 'none';
+      }
+
+      // Clue
+      const clueEl = document.getElementById('stage-clue');
+      if (q.clue && q.clue.trim()) {
+        clueEl.style.display = 'inline-block';
+        clueEl.textContent = q.clue;
+      } else {
+        clueEl.style.display = 'none';
+      }
+
+      // Closest-to-the-Pin tool
+      renderPinTool(round, q);
+
+      // Reveal / Answer Stamp
+      const revealBtn = document.getElementById('reveal-btn');
+      const stamp = document.getElementById('answer-stamp');
+      if (answerRevealed) {
+        revealBtn.style.display = 'none';
+        stamp.style.display = 'block';
+        document.getElementById('answer-value').textContent = q.answer;
+        const noteEl = document.getElementById('answer-note');
+        if (q.note && q.note.trim()) {
+          noteEl.style.display = 'block';
+          noteEl.textContent = q.note;
+        } else {
+          noteEl.style.display = 'none';
+        }
+      } else {
+        revealBtn.style.display = 'inline-flex';
+        stamp.style.display = 'none';
+      }
+
+      document.getElementById('prev-btn').disabled = activeRoundIdx === 0 && activeQIdx === 0;
+      const isLast = activeRoundIdx === rounds.length - 1 && activeQIdx === round.questions.length - 1;
+      document.getElementById('next-btn').textContent = isLast ? 'Final Podium →' : 'Next Question →';
+
+      renderLedger();
+    }
+
+    function renderPinTool(round, q) {
+      const panel = document.getElementById('stage-pin-tool');
+      if (round.type !== 'pin' || !teams.length) {
+        panel.style.display = 'none';
+        return;
+      }
+      panel.style.display = 'block';
+      const key = `${round.id}_${activeQIdx}`;
+      if (!pinGuesses[key]) pinGuesses[key] = {};
+      const target = typeof q.targetNumber === 'number' ? q.targetNumber : null;
+
+      let closestDiff = Infinity;
+      if (answerRevealed && target !== null) {
+        teams.forEach(t => {
+          const val = parseFloat(pinGuesses[key][t.id]);
+          if (!isNaN(val)) closestDiff = Math.min(closestDiff, Math.abs(val - target));
+        });
+      }
+
+      panel.innerHTML = `
+        <div style="font-family:var(--font-mono); font-size:0.68rem; text-transform:uppercase; letter-spacing:0.12em; color:var(--brass-light); margin-bottom:0.5rem;">
+          Closest-to-the-Pin Guess Sheet ${target !== null && answerRevealed ? `• Target: ${target.toLocaleString()}` : ''}
+        </div>
+        ${teams.map(t => {
+          const val = pinGuesses[key][t.id] ?? '';
+          const num = parseFloat(val);
+          const diff = !isNaN(num) && target !== null ? Math.abs(num - target) : null;
+          const isWinner = answerRevealed && diff !== null && diff === closestDiff;
+          return `
+            <div class="pin-row ${isWinner ? 'pin-winner' : ''}">
+              <span style="font-weight:700; font-size:1.1rem;">${esc(t.name)} ${isWinner ? '— CLOSEST' : ''}</span>
+              <input type="number" step="any" class="text-input" style="padding:0.35rem 0.5rem; font-family:var(--font-mono); font-size:0.9rem;"
+                     placeholder="Guess..." value="${esc(val)}"
+                     onchange="setPinGuess('${key}', '${t.id}', this.value)" />
+              <span style="font-family:var(--font-mono); font-size:0.75rem; color:${isWinner ? 'var(--brass-light)' : 'var(--chalk)'}; min-width:90px; text-align:right;">
+                ${answerRevealed && diff !== null ? `Off by ${diff.toLocaleString()}` : ''}
+              </span>
+            </div>
+          `;
+        }).join('')}
+      `;
+    }
+
+    function setPinGuess(key, teamId, val) {
+      if (!pinGuesses[key]) pinGuesses[key] = {};
+      pinGuesses[key][teamId] = val;
+      if (answerRevealed) renderQuiz();
+    }
+
+    function revealAnswer() {
+      answerRevealed = true;
+      playStampSound();
+      renderQuiz();
+    }
+
+    function prevQuestion() {
+      if (activeQIdx > 0) {
+        activeQIdx--;
+      } else if (activeRoundIdx > 0) {
+        activeRoundIdx--;
+        activeQIdx = Math.max(0, rounds[activeRoundIdx].questions.length - 1);
+      }
+      answerRevealed = false;
+      resetTimer();
+      playClick();
+      renderQuiz();
+    }
+
+    function nextQuestion() {
+      const r = rounds[activeRoundIdx];
+      if (activeQIdx < r.questions.length - 1) {
+        activeQIdx++;
+        answerRevealed = false;
+        resetTimer();
+        playClick();
+        renderQuiz();
+      } else if (activeRoundIdx < rounds.length - 1) {
+        activeRoundIdx++;
+        activeQIdx = 0;
+        answerRevealed = false;
+        resetTimer();
+        playPubBell();
+        showToast(`Round ${ROMAN[activeRoundIdx] || activeRoundIdx + 1}: ${rounds[activeRoundIdx].title}`);
+        renderQuiz();
+      } else {
+        switchView('leaderboard');
+        playFanfare();
+        launchGoldLeafConfetti();
+      }
+    }
+
+    function toggleScoreLedger() {
+      ledgerOpen = !ledgerOpen;
+      renderQuiz();
+    }
+
+    function renderLedger() {
+      const list = document.getElementById('ledger-teams-list');
+      const round = rounds[activeRoundIdx];
+      if (!teams.length) {
+        list.innerHTML = `<div style="font-style:italic; color:var(--chalk); text-align:center; padding:1rem;">Add teams in the Lobby.</div>`;
+        return;
+      }
+      list.innerHTML = teams.map((t, idx) => {
+        const isJokerHere = t.jokerRound === round.id;
+        const jokerElsewhere = t.jokerRound && t.jokerRound !== round.id;
+        const rBase = Number((t.roundScores && t.roundScores[round.id]) || 0);
+        const rDisplay = isJokerHere ? `${formatScore(rBase)}×2` : formatScore(rBase);
+
+        return `
+          <div class="ledger-team ${isJokerHere ? 'joker-on' : ''}">
+            <div class="ledger-team-top">
+              <div style="display:flex; align-items:center; gap:0.5rem; min-width:0;">
+                <span class="team-dot" style="background:${t.color || SWATCHES[0]};"></span>
+                <span style="font-weight:700; font-size:1.1rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(t.name)}</span>
+              </div>
+              <span class="ledger-score">${formatScore(teamTotalScore(t))}</span>
+            </div>
+
+            <div class="ledger-controls">
+              <button class="joker-pill ${isJokerHere ? 'active-joker' : (jokerElsewhere ? 'used' : 'available')}"
+                      style="cursor:${jokerElsewhere ? 'not-allowed' : 'pointer'}; background:${isJokerHere ? 'var(--oxblood)' : 'transparent'};"
+                      ${jokerElsewhere ? 'disabled' : ''}
+                      onclick="toggleJoker(${idx}, '${round.id}')">
+                ${isJokerHere ? 'JOKER 2× ON' : (jokerElsewhere ? 'Joker Used' : 'Play Joker')}
+              </button>
+
+              <div style="display:flex; gap:0.22rem;">
+                <button class="btn btn-sm" onclick="addPoints(${idx}, '${round.id}', -1)">-1</button>
+                <button class="btn btn-sm" onclick="addPoints(${idx}, '${round.id}', 0.5)">+½</button>
+                <button class="btn btn-sm" onclick="addPoints(${idx}, '${round.id}', 1)">+1</button>
+                <button class="btn btn-sm btn-brass" onclick="addPoints(${idx}, '${round.id}', 2)">+2</button>
+              </div>
+            </div>
+            <div style="font-family:var(--font-mono); font-size:0.65rem; color:var(--chalk-muted); margin-top:0.35rem; text-align:right;">
+              This round: ${rDisplay}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function addPoints(teamIdx, roundId, delta) {
+      const t = teams[teamIdx];
+      if (!t.roundScores) t.roundScores = {};
+      t.roundScores[roundId] = Math.round(((t.roundScores[roundId] || 0) + delta) * 2) / 2;
+      saveStorage();
+      playClick();
+      renderLedger();
+    }
+
+    function toggleJoker(teamIdx, roundId) {
+      const t = teams[teamIdx];
+      if (t.jokerRound === roundId) {
+        t.jokerRound = null;
+        showToast(`${t.name}: Joker returned`);
+      } else if (!t.jokerRound) {
+        t.jokerRound = roundId;
+        playPubBell();
+        showToast(`${t.name} played their Joker (2×)!`);
+      }
+      saveStorage();
+      renderLedger();
+    }
+
+    // =========================================================================
+    // BRASS-DIAL SVG TIMER
+    // =========================================================================
+    const RING_CIRC = 163.36;
+
+    function setTimerMode(seconds) {
+      timerMode = seconds;
+      resetTimer();
+    }
+
+    function resetTimer() {
+      if (timerHandle) {
+        clearInterval(timerHandle);
+        timerHandle = null;
+      }
+      timerLeft = timerMode;
+      document.getElementById('timer-toggle-btn').textContent = 'Start';
+      document.getElementById('mode-30-btn').classList.toggle('btn-active', timerMode === 30);
+      document.getElementById('mode-60-btn').classList.toggle('btn-active', timerMode === 60);
+      document.getElementById('mode-off-btn').classList.toggle('btn-active', timerMode === 0);
+      updateTimerUI();
+    }
+
+    function toggleTimer() {
+      if (timerMode === 0) return;
+      if (timerHandle) {
+        clearInterval(timerHandle);
+        timerHandle = null;
+        document.getElementById('timer-toggle-btn').textContent = 'Start';
+      } else {
+        if (timerLeft <= 0) timerLeft = timerMode;
+        document.getElementById('timer-toggle-btn').textContent = 'Pause';
+        timerHandle = setInterval(() => {
+          timerLeft--;
+          updateTimerUI();
+          if (timerLeft <= 0) {
+            clearInterval(timerHandle);
+            timerHandle = null;
+            document.getElementById('timer-toggle-btn').textContent = 'Start';
+            playPubBell();
+            showToast('Time — pens down!');
+          }
+        }, 1000);
+      }
+    }
+
+    function updateTimerUI() {
+      const display = document.getElementById('timer-display');
+      const ring = document.getElementById('timer-ring');
+      if (timerMode === 0) {
+        display.textContent = 'OFF';
+        display.style.fontSize = '0.78rem';
+        ring.style.strokeDashoffset = RING_CIRC;
+        return;
+      }
+      display.textContent = String(Math.max(0, timerLeft));
+      display.style.fontSize = '1.05rem';
+      const frac = 1 - Math.max(0, timerLeft) / timerMode;
+      ring.style.strokeDashoffset = (RING_CIRC * frac).toFixed(2);
+      ring.style.stroke = timerLeft <= 5 ? '#96282e' : '#c9a24b';
+    }
+
+    // Keyboard Shortcuts
+    document.addEventListener('keydown', (e) => {
+      if (currentView !== 'quiz') return;
+      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
+      if (e.code === 'Space') { e.preventDefault(); if (!answerRevealed) revealAnswer(); }
+      if (e.key === 'ArrowRight') nextQuestion();
+      if (e.key === 'ArrowLeft') prevQuestion();
+      if (e.key.toLowerCase() === 't') toggleTimer();
+      if (e.key.toLowerCase() === 's') toggleScoreLedger();
+    });
+
+    // =========================================================================
+    // LEADERBOARD & PODIUM
+    // =========================================================================
+    function renderLeaderboard() {
+      const sorted = [...teams]
+        .map(t => ({ ...t, total: teamTotalScore(t) }))
+        .sort((a, b) => b.total - a.total);
+
+      const podium = document.getElementById('podium-grid');
+      const card = (t, label, cls) => {
+        if (!t) return `<div></div>`;
+        return `
+          <div class="broadsheet-frame corner-ornament podium-card ${cls}">
+            <span class="orn tl"></span><span class="orn tr"></span><span class="orn bl"></span><span class="orn br"></span>
+            <div class="stamp-badge" style="margin:0 auto;">${label}</div>
+            <div style="margin:1rem 0;">
+              <span class="team-dot" style="background:${t.color}; display:inline-block; width:14px; height:14px; margin-bottom:0.4rem;"></span>
+              <div style="font-family:var(--font-display); font-size:1.75rem; font-weight:800; color:var(--parchment); line-height:1.15;">${esc(t.name)}</div>
+            </div>
+            <div style="font-family:var(--font-mono); font-size:2.2rem; font-weight:700; color:var(--brass-light);">
+              ${formatScore(t.total)} <span style="font-size:0.85rem; color:var(--chalk);">PTS</span>
+            </div>
+          </div>
+        `;
+      };
+
+      podium.innerHTML =
+        card(sorted[1], 'II • Runner-Up', 'podium-second') +
+        card(sorted[0], 'I • Champion', 'podium-first oxblood-panel') +
+        card(sorted[2], 'III • Third Place', 'podium-third');
+
+      const table = document.getElementById('leaderboard-table');
+      table.innerHTML = `
+        <thead>
+          <tr>
+            <th>Pos</th>
+            <th>Team</th>
+            ${rounds.map((r, i) => `<th>R${ROMAN[i] || i + 1}</th>`).join('')}
+            <th>Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${sorted.map((t, idx) => `
+            <tr>
+              <td style="color:var(--brass-light); font-weight:700;">${idx + 1}</td>
+              <td>${esc(t.name)}</td>
+              ${rounds.map(r => {
+                const raw = Number((t.roundScores && t.roundScores[r.id]) || 0);
+                const isJ = t.jokerRound === r.id;
+                return `<td style="${isJ ? 'color:var(--brass-light); font-weight:700;' : ''}">${formatScore(isJ ? raw * 2 : raw)}${isJ ? ' ★' : ''}</td>`;
+              }).join('')}
+              <td style="color:var(--brass-light); font-weight:700; font-size:1rem;">${formatScore(t.total)}</td>
+            </tr>
+          `).join('')}
+        </tbody>
+      `;
+    }
+
+    function confirmResetScores() {
+      openModal(
+        'Reset All Scores?',
+        'Every team’s round scores and played Joker cards will be wiped clean for a fresh game.',
+        [
+          { label: 'Cancel', cls: 'btn', fn: closeModal },
+          {
+            label: 'Reset Ledger',
+            cls: 'btn btn-oxblood',
+            fn: () => {
+              teams.forEach(t => { t.roundScores = {}; t.jokerRound = null; });
+              saveStorage();
+              closeModal();
+              renderLeaderboard();
+              showToast('Scores & Jokers reset');
+            }
+          }
+        ]
+      );
+    }
+
+    // =========================================================================
+    // CUSTOM QUESTION LEDGER (EDITOR)
+    // =========================================================================
+    function renderEditor() {
+      document.getElementById('editor-round-tabs').innerHTML = rounds.map((r, i) => `
+        <button class="btn btn-sm ${i === editorRoundIdx ? 'btn-active' : ''}" onclick="selectEditorRound(${i})">
+          R${ROMAN[i] || i + 1}: ${esc(r.title)}
+        </button>
+      `).join('');
+
+      const r = rounds[editorRoundIdx];
+      document.getElementById('editor-form-heading').textContent = `File Card — Round ${ROMAN[editorRoundIdx] || editorRoundIdx + 1}: ${r.title}`;
+      document.getElementById('editor-list-heading').textContent = `${r.questions.length} Filed Card${r.questions.length === 1 ? '' : 's'}`;
+
+      const list = document.getElementById('editor-cards-list');
+      list.innerHTML = r.questions.map((q, idx) => `
+        <div class="index-card-item">
+          <div style="flex:1; min-width:220px;">
+            <div style="font-family:var(--font-mono); font-size:0.66rem; color:var(--brass-light); margin-bottom:0.2rem;">CARD ${idx + 1}</div>
+            <div style="font-family:var(--font-display); font-size:1.15rem; font-weight:700;">${esc(q.question)}</div>
+            <div style="font-size:1.02rem; color:var(--brass-light); margin-top:0.2rem;"><strong>A:</strong> ${esc(q.answer)}</div>
+            ${q.clue ? `<div style="font-size:0.95rem; color:var(--chalk); font-style:italic;">Clue: ${esc(q.clue)}</div>` : ''}
+          </div>
+          <div style="display:flex; gap:0.35rem;">
+            <button class="btn btn-sm" onclick="editCard(${idx})">Edit</button>
+            <button class="btn btn-sm btn-oxblood" onclick="deleteCard(${idx})">Remove</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function selectEditorRound(i) { editorRoundIdx = i; cancelEdit(); renderEditor(); }
+
+    function saveEditorQuestion(e) {
+      e.preventDefault();
+      const idx = parseInt(document.getElementById('edit-index').value, 10);
+      const qObj = {
+        question: document.getElementById('edit-question').value.trim(),
+        answer: document.getElementById('edit-answer').value.trim(),
+        clue: document.getElementById('edit-clue').value.trim(),
+        note: document.getElementById('edit-note').value.trim()
+      };
+      if (idx >= 0) {
+        rounds[editorRoundIdx].questions[idx] = { ...rounds[editorRoundIdx].questions[idx], ...qObj };
+        showToast('Card updated');
+      } else {
+        rounds[editorRoundIdx].questions.push(qObj);
+        showToast('New card filed');
+      }
+      saveStorage();
+      cancelEdit();
+      renderEditor();
+    }
+
+    function editCard(idx) {
+      const q = rounds[editorRoundIdx].questions[idx];
+      document.getElementById('edit-index').value = idx;
+      document.getElementById('edit-question').value = q.question || '';
+      document.getElementById('edit-answer').value = q.answer || '';
+      document.getElementById('edit-clue').value = q.clue || '';
+      document.getElementById('edit-note').value = q.note || '';
+      document.getElementById('editor-save-btn').textContent = 'Save Changes';
+      document.getElementById('editor-cancel-btn').style.display = 'inline-flex';
+      document.getElementById('edit-question').focus();
+    }
+
+    function cancelEdit() {
+      document.getElementById('edit-index').value = '-1';
+      document.getElementById('edit-question').value = '';
+      document.getElementById('edit-answer').value = '';
+      document.getElementById('edit-clue').value = '';
+      document.getElementById('edit-note').value = '';
+      document.getElementById('editor-save-btn').textContent = 'File Card';
+      document.getElementById('editor-cancel-btn').style.display = 'none';
+    }
+
+    function deleteCard(idx) {
+      rounds[editorRoundIdx].questions.splice(idx, 1);
+      saveStorage();
+      renderEditor();
+      showToast('Card removed');
+    }
+
+    function confirmResetQuestions() {
+      openModal(
+        'Restore Default Rounds?',
+        'This replaces your local edits with the original 10 rounds and 62 Leon’s Christmas Pub Quiz questions.',
+        [
+          { label: 'Cancel', cls: 'btn', fn: closeModal },
+          {
+            label: 'Restore',
+            cls: 'btn btn-oxblood',
+            fn: () => {
+              rounds = JSON.parse(JSON.stringify(DEFAULT_ROUNDS));
+              saveStorage();
+              closeModal();
+              renderEditor();
+              showToast('Default ledger restored');
+            }
+          }
+        ]
+      );
+    }
+
+    function exportQuizJSON() {
+      const blob = new Blob([JSON.stringify({ rounds, teams }, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'leons-christmas-pub-quiz.json';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Exported JSON backup');
+    }
+
+    function importQuizJSON(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const data = JSON.parse(ev.target.result);
+          if (Array.isArray(data.rounds)) {
+            rounds = data.rounds;
+            if (Array.isArray(data.teams)) teams = data.teams;
+            saveStorage();
+            renderEditor();
+            showToast('Backup loaded');
+          }
+        } catch (err) {
+          showToast('Invalid JSON file');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    }
+
+    // =========================================================================
+    // TASTEFUL GOLD-LEAF & CREAM CONFETTI
+    // =========================================================================
+    const confCanvas = document.getElementById('confetti-canvas');
+    const confCtx = confCanvas.getContext('2d');
+    let leaves = [];
+    let confRunning = false;
+
+    function sizeConfetti() {
+      confCanvas.width = window.innerWidth;
+      confCanvas.height = window.innerHeight;
+    }
+
+    function launchGoldLeafConfetti() {
+      const palette = ['#c9a24b', '#e0bf72', '#f4efe6', '#8c6d27', '#7a1f24'];
+      for (let i = 0; i < 85; i++) {
+        leaves.push({
+          x: Math.random() * confCanvas.width,
+          y: -15 - Math.random() * 180,
+          w: Math.random() * 8 + 4,
+          h: Math.random() * 5 + 3,
+          color: palette[Math.floor(Math.random() * palette.length)],
+          vx: Math.random() * 1.6 - 0.8,
+          vy: Math.random() * 1.8 + 1.1,
+          rot: Math.random() * 360,
+          vr: Math.random() * 4 - 2
+        });
+      }
+      if (!confRunning) {
+        confRunning = true;
+        tickConfetti();
+      }
+    }
+
+    function tickConfetti() {
+      confCtx.clearRect(0, 0, confCanvas.width, confCanvas.height);
+      leaves = leaves.filter(p => p.y < confCanvas.height + 20);
+      for (const p of leaves) {
+        p.x += p.vx + Math.sin(p.y * 0.02) * 0.35;
+        p.y += p.vy;
+        p.rot += p.vr;
+        confCtx.save();
+        confCtx.translate(p.x, p.y);
+        confCtx.rotate((p.rot * Math.PI) / 180);
+        confCtx.fillStyle = p.color;
+        confCtx.globalAlpha = 0.85;
+        confCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        confCtx.restore();
+      }
+      if (leaves.length) requestAnimationFrame(tickConfetti);
+      else confRunning = false;
+    }
+
+    // =========================================================================
+    // HELPERS: MODAL, TOAST, ESCAPE
+    // =========================================================================
+    function openModal(title, msg, btns) {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-msg').textContent = msg;
+      const box = document.getElementById('modal-buttons');
+      box.innerHTML = '';
+      btns.forEach(b => {
+        const el = document.createElement('button');
+        el.textContent = b.label;
+        el.className = b.cls;
+        el.onclick = b.fn;
+        box.appendChild(el);
+      });
+      document.getElementById('modal-backdrop').classList.add('open');
+    }
+
+    function closeModal() {
+      document.getElementById('modal-backdrop').classList.remove('open');
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2300);
+    }
+
+    function esc(s) {
+      return String(s || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    // Boot
+    window.addEventListener('resize', sizeConfetti);
+    window.addEventListener('load', () => {
+      sizeConfetti();
+      resetTimer();
+      renderLobby();
+    });
+  </script>
+</body>
+</html>
